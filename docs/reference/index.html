@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference Guide | ublk</title>
+  <meta name="description" content="Write Linux ublk block-device targets in Ruby.">
+  <link rel="icon" href="../gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="../"><img src="../gem.svg" width="36" height="36" alt="">ublk</a>
+    <a href="https://github.com/ydah/ublk">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main class="manual">
+  <aside><details open><summary>On this page</summary>
+<a href="#quick-start">Quick Start</a>
+<a href="#target-api">Target API</a>
+<a href="#recovery">Recovery</a>
+<a href="#examples">Examples</a>
+<a href="#how-it-works">How It Works</a>
+<a href="#unsupported-environments">Unsupported Environments</a>
+</details></aside>
+  <article>
+    <h1>Reference Guide</h1>
+    <p>Examples and options from the <a href="https://github.com/ydah/ublk#readme">ublk README on main</a>. Check the <a href="https://rubygems.org/gems/ublk">published version</a> for release availability.</p>
+<h2 id="quick-start">Quick Start</h2>
+<p>Create a 256 MiB RAM-backed block device:</p>
+<pre><code class="language-ruby">require &quot;ublk&quot;
+
+class RamDisk &lt; UBLK::Target
+  def initialize(size)
+    @data = &quot;\0&quot;.b * size
+    super(size:)
+  end
+
+  def read(offset, length) = @data.byteslice(offset, length)
+
+  def write(offset, data)
+    @data[offset, data.bytesize] = data
+    data.bytesize
+  end
+end
+
+device = UBLK::Device.create(RamDisk.new(256 * 1024 * 1024))
+puts device.path
+device.run
+</code></pre>
+<p><code>run</code> blocks until another thread calls <code>stop</code> or the process receives an
+interrupt. For a background server:</p>
+<pre><code class="language-ruby">device.start
+puts device.path # /dev/ublkbN
+# Use the block device from another process.
+device.delete
+</code></pre>
+<p>Created devices are also deleted by an <code>at_exit</code> hook.</p>
+<h2 id="target-api">Target API</h2>
+<p>Subclass <code>UBLK::Target</code>, pass the device size to <code>super</code>, and implement the
+operations your target supports.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th style="text-align:right">Required</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>read(offset, length)</code></td>
+<td style="text-align:right">yes</td>
+<td>A binary string exactly <code>length</code> bytes long</td>
+</tr>
+<tr>
+<td><code>write(offset, data)</code></td>
+<td style="text-align:right">writable targets</td>
+<td>Number of bytes written</td>
+</tr>
+<tr>
+<td><code>flush</code></td>
+<td style="text-align:right">no</td>
+<td><code>0</code>; succeeds by default</td>
+</tr>
+<tr>
+<td><code>discard(offset, length)</code></td>
+<td style="text-align:right">no</td>
+<td><code>0</code>; defaults to <code>EOPNOTSUPP</code></td>
+</tr>
+<tr>
+<td><code>write_zeroes(offset, length)</code></td>
+<td style="text-align:right">no</td>
+<td><code>0</code>; defaults to <code>EOPNOTSUPP</code></td>
+</tr>
+<tr>
+<td><code>read_only?</code></td>
+<td style="text-align:right">no</td>
+<td><code>false</code> by default</td>
+</tr>
+<tr>
+<td><code>rotational?</code></td>
+<td style="text-align:right">no</td>
+<td><code>false</code> by default</td>
+</tr>
+</tbody>
+</table>
+<p>Raising an <code>Errno::*</code> exception returns that errno to the kernel. Other
+exceptions become <code>EIO</code>.</p>
+<p><code>Device.create</code> locks current and future memory by default to avoid a paging
+deadlock. Pass <code>mlock: false</code> only for disposable development devices.
+Multiple queues use separate Ruby threads, but callbacks remain serialized by
+the GVL.</p>
+<h2 id="recovery">Recovery</h2>
+<p>Create a recoverable device:</p>
+<pre><code class="language-ruby">device = UBLK::Device.create(target, recovery: true)
+device.run
+</code></pre>
+<p>Reconnect it from a replacement server using the same device ID:</p>
+<pre><code class="language-ruby">device = UBLK::Device.recover(target, id: 0)
+device.run
+</code></pre>
+<p>Outstanding requests fail during this v1 recovery mode; they are not reissued.</p>
+<h2 id="examples">Examples</h2>
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/ydah/ublk/blob/main/examples/ramdisk.rb"><code>ramdisk.rb</code></a></td>
+<td>In-memory read/write disk</td>
+</tr>
+<tr>
+<td><a href="https://github.com/ydah/ublk/blob/main/examples/loop.rb"><code>loop.rb</code></a></td>
+<td>File-backed disk</td>
+</tr>
+<tr>
+<td><a href="https://github.com/ydah/ublk/blob/main/examples/http_disk.rb"><code>http_disk.rb</code></a></td>
+<td>Read-only HTTP Range disk</td>
+</tr>
+<tr>
+<td><a href="https://github.com/ydah/ublk/blob/main/examples/encrypted.rb"><code>encrypted.rb</code></a></td>
+<td>AES-256-CTR encrypted backing file</td>
+</tr>
+<tr>
+<td><a href="https://github.com/ydah/ublk/blob/main/examples/tracing.rb"><code>tracing.rb</code></a></td>
+<td>Logs I/O before forwarding it</td>
+</tr>
+<tr>
+<td><a href="https://github.com/ydah/ublk/blob/main/examples/fault_injection.rb"><code>fault_injection.rb</code></a></td>
+<td>Returns <code>EIO</code> for a selected range</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-it-works">How It Works</h2>
+<ol>
+<li><code>UBLK::Control</code> creates and configures a kernel ublk device.</li>
+<li>Each hardware queue starts an io_uring request loop in the C extension.</li>
+<li>The extension releases the GVL while waiting for kernel requests.</li>
+<li>USER_COPY transfers request data through <code>pread</code> and <code>pwrite</code>.</li>
+<li>The matching Ruby target method handles the request and returns its result.</li>
+</ol>
+<p>Zero-copy and zoned-device support are intentionally outside the v1 scope.</p>
+<h2 id="unsupported-environments">Unsupported Environments</h2>
+<ul>
+<li>macOS and Windows: no Linux ublk driver</li>
+<li>Docker Desktop: its VM normally does not expose <code>/dev/ublk-control</code></li>
+<li>Containers without the host ublk device and required capability</li>
+<li>WSL2 kernels without <code>CONFIG_BLK_DEV_UBLK</code></li>
+<li>Linux before 6.6: no required USER_COPY interface</li>
+<li>Standard GitHub-hosted jobs: no usable privileged ublk device</li>
+</ul>
+  </article>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/ublk">RubyGems</a>
+  <a href="https://github.com/ydah/ublk#readme">README</a>
+  <a href="https://github.com/ydah/ublk/issues">Issues</a>
+</footer>
+</body>
+</html>

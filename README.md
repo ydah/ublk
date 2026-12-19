@@ -1,4 +1,7 @@
-<h1 align="center">UBLK</h1>
+<h1 align="center">
+  <a href="https://ydah.github.io/ublk/"><img src="docs/gem.svg" width="80" alt=""></a><br>
+  ublk
+</h1>
 
 <p align="center">
   <strong>Write Linux block-device targets in Ruby</strong>
@@ -6,26 +9,12 @@
 
 <p align="center">
   <a href="https://rubygems.org/gems/ublk"><img src="https://img.shields.io/gem/v/ublk?style=flat-square&amp;label=gem&amp;color=319e8c&amp;logo=rubygems&amp;logoColor=white" alt="RubyGems version"></a>
-  <a href="https://rubygems.org/gems/ublk"><img src="https://img.shields.io/gem/dt/ublk?style=flat-square&amp;label=downloads&amp;color=4d69af" alt="Total RubyGems downloads"></a>
   <a href="ublk.gemspec"><img src="https://img.shields.io/badge/Ruby-3.2%2B-cc342d?style=flat-square&amp;logo=ruby&amp;logoColor=white" alt="Ruby &gt;= 3.2.0"></a>
   <a href="https://github.com/ydah/ublk/actions/workflows/main.yml"><img src="https://img.shields.io/github/actions/workflow/status/ydah/ublk/main.yml?style=flat-square&amp;branch=main&amp;label=CI" alt="CI status"></a>
-  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MIT-356aa0?style=flat-square" alt="MIT license"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/ydah/ublk/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/ydah/ublk/codeql.yml?style=flat-square&amp;branch=main&amp;label=CodeQL" alt="CodeQL status"></a>
-  <a href="https://github.com/ydah/ublk/actions/workflows/zizmor.yml"><img src="https://img.shields.io/github/actions/workflow/status/ydah/ublk/zizmor.yml?style=flat-square&amp;branch=main&amp;label=zizmor" alt="zizmor status"></a>
-  <a href="https://github.com/ydah/ublk/issues"><img src="https://img.shields.io/github/issues/ydah/ublk?style=flat-square&amp;label=issues" alt="Open issues"></a>
-  <img src="https://img.shields.io/badge/linux-%3E%3D%206.6-FCC624.svg" alt="Linux 6.6 or newer">
-</p>
-
-<p align="center">
-  <a href="#features">Features</a> ·
-  <a href="#installation">Installation</a> ·
-  <a href="#quick-start">Quick Start</a> ·
-  <a href="#target-api">Target API</a> ·
-  <a href="#development">Development</a> ·
-  <a href="#benchmark">Benchmark</a>
+  <a href="https://ydah.github.io/ublk/">Website</a> · <a href="https://ydah.github.io/ublk/reference/">Reference Guide</a> · <a href="#features">Features</a> · <a href="#installation">Installation</a> · <a href="#quick-start">Quick Start</a>
 </p>
 
 ---
