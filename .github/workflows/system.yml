@@ -15,12 +15,12 @@ jobs:
         kernel: [v6.6, v6.12]
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
       - name: Install VM and native dependencies
         run: sudo apt-get update && sudo apt-get install -y e2fsprogs fio liburing-dev qemu-system-x86 virtme-ng
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: '3.4'
           bundler-cache: true
